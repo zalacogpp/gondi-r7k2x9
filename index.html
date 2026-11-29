@@ -547,6 +547,8 @@ RECETAS.push(...[
  ["sandwich-club","Sándwich club de pollo, york y queso","cena",10,["pollo","york","queso","rápido"],[["Pan de molde",75],["Pechuga de pollo (cocinada)",60],["Jamón york",20],["Queso en lonchas",20],["Mayonesa",10],["Tomate",40]],["Tuesta tres rebanadas de pan de molde.","Unta mayonesa y monta por capas: pollo, tomate, york y queso.","Cierra y corta en triángulos.","Si quieres, caliéntalo un minuto en la airfryer para fundir el queso."]],
  ["huevos-rotos","Huevos rotos con patatas y york","cena",20,["huevo","patata","york","rápido"],[["Patatas fritas caseras",200],["Huevo",100],["Jamón york",40]],["Prepara las patatas en la airfryer (20 minutos a 200 °C) o fríelas.","Haz los huevos fritos.","Pon los huevos sobre las patatas con el york en tiras.","Rompe las yemas y mezcla todo."]]
 ].map(mkRec));
+// Fotos de recetas (Wikimedia Commons, con autor y licencia). Generado por tools/make_photos.py
+Object.assign(FOTOS,{"albondigas":["jeffreyw","CC BY 2.0"],"alitas-bbq":["Willis Lam","CC BY-SA 2.0"],"arroz-curry":["Banej","CC BY-SA 3.0"],"arroz-lomo":["Ceeseven","CC BY-SA 4.0"],"bolonesa":["Borjanaarsova","CC BY-SA 4.0"],"burritos":["Bernard DUPONT","CC BY-SA 2.0"],"carbonara":["Dandy1022","CC BY-SA 3.0"],"cerdo-teriyaki":["Alpha from Melbourne, Australia","CC BY-SA 2.0"],"chuletas-patatas":["Peachyeung316","CC BY-SA 4.0"],"costillas-bbq":["Pannet","CC BY 4.0"],"cubana":["Jacob Sunol","CC BY 2.0"],"espag-bacon":["Tamorlan","CC BY-SA 3.0"],"fajitas-pollo":["jeffreyw","CC BY 2.0"],"hamb-huevo":["Horacio Cambeiro","CC BY-SA 3.0"],"huevos-rotos":["Xemenendura","CC BY-SA 3.0"],"lomo-patatas":["Sara Goldsmith","CC BY 2.0"],"macarrones-queso":["Martin","CC BY 2.0"],"noquis-nata":["Alpha","CC BY-SA 2.0"],"pasta-gratinada":["Peachyeung316","CC BY-SA 4.0"],"pizza-extras":["Willis Lam","CC BY-SA 2.0"],"pizza-pita":["jeffreyw","CC BY 2.0"],"pollo-empanado":["FotoosVanRobin from Netherlands","CC BY-SA 2.0"],"pollo-teriyaki":["Vyacheslav Argenberg","CC BY 4.0"],"pure-salchichas":["Daderot","CC0"],"quesadillas":["pelican from Tokyo, Japan","CC BY-SA 2.0"],"revuelto":["Luigi Zuckermann","CC BY-SA 2.5"],"salmon-arroz":["pelican from Tokyo, Japan","CC BY-SA 2.0"],"sandwich":["Glenlarson at English Wikipedia","Public domain"],"sandwich-club":["Memm","CC BY 3.0"],"smash-burger":["Michael Dorausch","CC BY-SA 2.0"],"sopa-picadillo":["Andy Li","CC0"],"tortilla-patatas":["Tamorlan","CC BY-SA 3.0"],"tortitas":["Shisma","CC BY 4.0"],"tres-delicias":["Gary Dee","CC BY-SA 4.0"]});
 // ===== Datos fijos =====
 const DAYS=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"],MONTHS=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
 const MEALS=[["desayuno","Desayuno","🍳"],["comida","Comida","🍝"],["merienda","Merienda","🍎"],["cena","Cena","🌙"],["extras","Picoteo y extras","🍫"]];
@@ -892,12 +894,25 @@ function greet(){const h=new Date().getHours(),n=S.name||"";return h<6?"Buenas n
 function needBackup(){const n=Object.keys(S.days).filter(d=>tot(d).k>0).length;return n>=3&&(!S.bk||Date.now()-S.bk>14*864e5)}
 
 function threeMeals(x){const T=MEAL_TIMES(dow(cur)),l=["desayuno","comida","cena"],n=l.filter(k=>(x.meals[k]||[]).length).length;
-  return`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>Tus 3 comidas</b><span class="sub">${n}/3${n===3?" ✓":""}</span></div><div class="chips" style="margin-top:8px">${l.map(k=>{const ok=(x.meals[k]||[]).length;return`<span class="chip ${ok?"on":""}" style="pointer-events:none">${ok?"✓":"○"} ${MEALS.find(m=>m[0]===k)[1]} ${hh(T[k])}</span>`}).join("")}</div></div>`}
+  return`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>Tus 3 comidas</b><span class="sub">${n}/3${n===3?" ✓":""} <button class="x" data-a="rem" aria-label="Recordatorios de comidas" style="width:30px;height:30px;margin-left:6px">⏰</button></span></div><div class="chips" style="margin-top:8px">${l.map(k=>{const ok=(x.meals[k]||[]).length;return`<span class="chip ${ok?"on":""}" style="pointer-events:none">${ok?"✓":"○"} ${MEALS.find(m=>m[0]===k)[1]} ${hh(T[k])}</span>`}).join("")}</div></div>`}
 function todayMenu(){
   const w=dow(cur),p=PLAN[w];if(!p)return"";const x=R(cur),T=S.gain?MEAL_TIMES(w):null;
   const row=(slot,m,label)=>menuRow(m[0],m[1],slot,null,{label,time:T?hh(T[slot]):"",done:(x.meals[slot]||[]).some(e=>e.n===m[0])});
   return`<div class="card tm"><div class="tmh"><b>🍽️ Hoy podrías comer…</b><span class="sub">${cur===today()?"del menú de hoy":"menú del "+DAYS[w].toLowerCase()}</span></div>${row("comida",p.comida,"Comida")}${row("cena",p.cena,"Cena")}${TX.planTip?`<div class="sub" style="margin-top:8px">💡 ${esc(TX.planTip)}</div>`:""}</div>`}
 const sec=t=>`<div class="sec">${t}</div>`;
+// ===== Recordatorios de comidas: la web no puede sonar sola, pero sí crear alarmas del reloj (Android) y avisos semanales en el calendario (.ics) =====
+const MK=[["desayuno","Desayuno"],["comida","Comida"],["cena","Cena"]];
+function alarmUrl(k,w){const T=MEAL_TIMES(w===undefined?dow(today()):w)[k],hh2=Math.floor(T),mm=Math.round((T%1)*60);
+  return"intent:#Intent;action=android.intent.action.SET_ALARM;i.android.intent.extra.alarm.HOUR="+hh2+";i.android.intent.extra.alarm.MINUTES="+mm+";S.android.intent.extra.alarm.MESSAGE="+encodeURIComponent((MK.find(m=>m[0]===k)||[0,k])[1]+" · "+APP)+";end"}
+function icsMeals(){
+  const dd=["SU","MO","TU","WE","TH","FR","SA"],t=new Date(),st=t.getFullYear()+pad(t.getMonth()+1)+pad(t.getDate())+"T"+pad(t.getHours())+pad(t.getMinutes())+"00",L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//"+APP+"//comidas//ES","CALSCALE:GREGORIAN"];
+  for(let w=0;w<7;w++){const T=MEAL_TIMES(w);for(const [k,nm] of MK){const d=new Date();d.setDate(d.getDate()+((w-d.getDay()+7)%7));const h0=Math.floor(T[k]),m0=Math.round((T[k]%1)*60);
+    L.push("BEGIN:VEVENT","UID:"+APP+"-"+k+"-"+w+"@dieta-app","DTSTAMP:"+st,"DTSTART:"+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"T"+pad(h0)+pad(m0)+"00","DURATION:PT30M","RRULE:FREQ=WEEKLY;BYDAY="+dd[w],"SUMMARY:"+nm+" 🍽️","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+nm,"TRIGGER:PT0M","END:VALARM","END:VEVENT")}}
+  L.push("END:VCALENDAR");return L.join("\r\n")}
+function shRem(){const T=MEAL_TIMES(dow(today()));
+  return shHead("⏰ Recordatorios de comidas")+`<div class="sub">La web no puede sonar sola con la app cerrada, pero puedes crear avisos de verdad en tu móvil:</div>
+${PLAT_AND?`<div class="sub gh">Alarma del reloj (hoy)</div><div class="chips fc">${MK.map(([k,nm])=>`<a class="chip" href="${alarmUrl(k)}">⏰ ${nm} ${hh(T[k])}</a>`).join("")}</div><div class="sub">Se abre el Reloj con la alarma puesta: solo tienes que guardarla. Es de una vez; para repetirla cada día, actívala en el Reloj.</div>`:""}
+<div class="sub gh">Avisos cada semana</div><button class="primary" style="margin-top:6px" data-a="icsdl">📅 Descargar recordatorios para el calendario</button><div class="sub" style="margin-top:6px">Crea un aviso semanal para cada comida con las horas de tu plan. Abre el archivo descargado con el Calendario para añadirlos.</div><button class="ghost" style="width:100%;margin-top:12px" data-a="close">Cerrar</button>`}
 function vHoy(){
   const g=S.goal,t=tot(cur),x=R(cur),left=g.k-t.k,c=coachMsg(),yest=R(shift(cur,-1)),ws=weekStats(cur),h=goalsHit(cur),sk=runs(dayDone);
   const meals=MEALS.map(([key,name,em])=>{
@@ -911,7 +926,6 @@ ${S.seen!==VERSION?`<button class="card news" data-a="news">✨ Novedades de la 
 ${sec("Qué toca hoy")}
 ${coachCard(c)}
 ${S.gain?threeMeals(x):""}
-${todayMenu()}
 ${sec("Tus números")}
 <div class="card hero${dayAll(cur)?" complete":""}"><div class="ringw">${ring(t.k/g.k,h.k)}<div class="ringc"><b>${left>=0?r0(left):"+"+r0(-left)}</b><span>${left>=0?"kcal restantes":(S.gain?"kcal extra":"kcal de más")}</span></div><button class="clr" data-a="clrmeals" aria-label="Vaciar las comidas de hoy">🗑</button></div>
 <div class="macros">${mac("Proteína",t.p,g.p,"var(--gr)")}${mac("Hidratos",t.c,g.c,"var(--pk2)")}${mac("Grasas",t.f,g.f,"var(--li2)")}${mac("Fibra",t.fi,g.fi,"var(--mo)")}</div></div>
@@ -919,6 +933,7 @@ ${ws.lg.length>=3?`<div class="sub" style="margin:8px 6px 0">Media de los últim
 <div class="row2"><div class="card mini"><span class="sub">💧 Agua${h.w?" ✓":""}</span><button class="clr" data-a="clrw" aria-label="Borrar el agua de hoy">↺</button><div class="big">${+(x.water/1000).toFixed(2)}<small> / ${g.water/1000} L</small></div><div class="drops">${Array.from({length:Math.round(g.water/250)},(_,i)=>`<svg viewBox="0 0 24 24" class="${x.water>=(i+1)*250?"on":""}"><path d="M12 3C12 3 5 11 5 15.5a7 7 0 0 0 14 0C19 11 12 3 12 3z"/></svg>`).join("")}</div><div class="pm"><button data-a="water" data-v="-250" aria-label="Menos agua">−</button><button data-a="water" data-v="250" aria-label="Más agua">+</button></div></div>
 <div class="card mini"><span class="sub">👟 Pasos${h.s?" ✓":""}</span><button class="clr" data-a="clrs" aria-label="Borrar los pasos de hoy">↺</button><div class="big bigi"><input id="steps" type="number" inputmode="numeric" value="${st}" style="width:${Math.max(3,String(st).length+1)}ch" aria-label="Pasos de hoy"><small>/ ${g.steps.toLocaleString("es-ES")}</small></div><input id="stsl" class="sl" type="range" min="0" max="${smax}" step="250" value="${Math.min(st,smax)}" style="--p:${sp}%;--f:${h.s?"var(--gr-d)":"var(--gr)"}" aria-label="Ajustar pasos"><div class="pm"><button data-a="st" data-v="-500" aria-label="Menos pasos">−</button><button data-a="st" data-v="500" aria-label="Más pasos">+</button></div></div></div>
 ${extra?`<div class="sub" style="margin:8px 6px 0">${extra}</div>`:""}
+${todayMenu()}
 ${sec("Lo que has comido")}
 ${meals}
 <div class="card meal"><div class="hd"><span class="t">🏃 Entreno</span></div>${wk}<button class="add" data-a="addw">+ Apuntar entreno</button></div>
@@ -1220,6 +1235,7 @@ function drawSheet0(){
   else if(md==="rview")h=shRView();
   else if(md==="savemeal")h=shHead("⭐ Guardar como receta")+`<label>Nombre</label><input id="sm" value="${esc(sheet.name||("Mi "+nm.toLowerCase()))}"><div class="sub" style="margin-top:8px">Se guarda con lo que llevas en ${esc(nm.toLowerCase())}. La encontrarás en Plan → Mis recetas y en “Del plan”.</div><button class="primary" data-a="smsave">Guardar</button>`;
   else if(md==="setup")h=shSetup();
+  else if(md==="rem")h=shRem();
   else if(md==="scan")h=shScan();
   else if(md==="rpick")h=shHead("Añadir ingrediente")+`<input id="rq" placeholder="Busca un alimento…" autocomplete="off" value="${esc(sheet.rq||"")}"><div class="res" id="rres"></div><button class="ghost" style="width:100%;margin-top:10px" data-a="rcreate">No está: crear alimento</button><button class="ghost" style="width:100%;margin-top:8px" data-a="rback">Volver a la receta</button>`;
   else if(md==="slot")h=shHead("¿A qué comida?")+`<div class="res">${MEALS.map(([k,n,em])=>`<button data-a="slotadd" data-v="${k}"><div class="n"><b>${em} ${n}</b></div><span class="ok">+</span></button>`).join("")}</div>`;
@@ -1625,6 +1641,8 @@ document.addEventListener("click",e=>{
     clrs(){const x=W(cur),o=x.steps;if(!o)return;x.steps=0;save();view();toast("Pasos borrados",()=>{x.steps=o;save();view()})},
     dis(){S.dis=S.dis||{};const t0=today();for(const k in S.dis)if(!k.startsWith(t0))delete S.dis[k];S.dis[b.dataset.k]=1;save();view()},
     plqclr(){plq="";view()},
+    rem(){sheet={mode:"rem",slot:"comida"};drawSheet()},
+    icsdl(){const blob=new Blob([icsMeals()],{type:"text/calendar"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="recordatorios-"+APP.toLowerCase()+".ics";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast("Archivo descargado: ábrelo con el Calendario")},
     // ajustes
     theme(){S.theme=v;save();applyTheme();view()},
     sch(){const d=b.dataset.d,k=b.dataset.k;S.sched[d]=S.sched[d]||{};S.sched[d][k]=S.sched[d][k]?0:1;save();view()},
