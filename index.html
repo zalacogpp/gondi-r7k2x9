@@ -578,6 +578,7 @@ input[type=color]{height:42px;padding:3px;border-radius:12px;cursor:pointer}
 .rkn{width:22px;text-align:center;font-weight:800;color:var(--mute)}.rkn.top{color:#d4a017}
 .rkb{height:7px;border-radius:99px;background:var(--be3);overflow:hidden;margin-top:5px}.rkb i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--pk2),var(--li2))}
 .rkv{font-size:13.5px;color:var(--mo);min-width:64px;text-align:right}
+.stin{display:flex;gap:6px;margin-top:8px}.stin input{flex:1;min-width:0;padding:7px 10px;font-size:14px}.stin button{padding:7px 12px;border-radius:12px;background:var(--be3);border:1px solid var(--line);font-weight:700;font-size:13px}
 
 html{overscroll-behavior-y:none}
 </style>
@@ -650,6 +651,7 @@ CHANGES[0][2].push("Buscador en Plan, “Hoy podrías comer…” y tu “Lo de 
 CHANGES.unshift(["1.4","30 nov",["Muchísimas recetas nuevas: más de 140 recetas nuevas, muchas contundentes para subir peso","Al abrir una receta puedes quitar ingredientes o cambiar los gramos y luego darle a me gusta: aprende qué versión prefieres","Empiezas con 45 recetas para deslizar en Recetas y cada día salen 3 nuevas","Los pasos de las recetas se ven numerados"]]);
 CHANGES[0][2].push("Mensajes en una hoja grande con buscador de chats y de mensajes","Puedes enviar por privado recetas, publicaciones y tu día, y al recibirlas se abren","Seguidores y siguiendo tocables en tu perfil; la foto de perfil se amplía","Ajustes de Social (la rueda) con compartir mi día, cuenta privada y avisos","Los me gusta de tus amigos en las recetas se ven más claros","Bebidas, escáner con base de supermercados y macros mejor calculados");
 CHANGES.unshift(["1.5","30 nov",["Copia en la nube cifrada: recuperas todo con un código si cambias de móvil","Menú de la semana automático, ajustado a tus calorías, con la compra actualizada","Qué cocino con lo que tengo: escribes ingredientes y salen recetas","Reto semanal con tus amigos: pasos, días cumplidos y agua","Historial de productos escaneados","Tendencia del peso y aviso de si vas al ritmo de tu objetivo","Aviso de nuevo récord al terminar un entreno"]]);
+CHANGES[0][2].push("Escribe los pasos exactos debajo del + y −","La racha también se mantiene si apuntas las 4 comidas, aunque no llegues a las calorías","Tocar la pestaña en la que ya estás no recarga ni repite la animación");
 
 DESAYUNOS.push(
   ["Tostadas con mantequilla y mermelada, y leche",[["Pan de molde",75],["Mantequilla",8],["Mermelada",20],["Leche entera",250]]],
@@ -2135,7 +2137,8 @@ function applyTheme(){const t=S.theme,h=document.documentElement;if(t==="auto")h
 // metas del día: calorías (entre 90 % y 110 %), agua y pasos
 function goalsHit(d){const g=S.goal,t=tot(d),x=R(d);return{k:t.k>=g.k*.9&&(S.gain||t.k<=g.k*1.1),w:x.water>=g.water,s:(x.steps||0)>=g.steps,m:["desayuno","comida","cena"].every(k=>(x.meals[k]||[]).length)}}
 const hitAll=h=>VAR.dayAll==="meals"?!!(h.k&&h.m):!!(h.k&&h.w&&h.s);
-const dayDone=d=>goalsHit(d).k, dayAll=d=>{const h=goalsHit(d);return hitAll(h)};
+const meals4=d=>(VAR.streakMeals||["desayuno","comida","merienda","cena"]).every(k=>(R(d).meals[k]||[]).length),
+  dayDone=d=>goalsHit(d).k||meals4(d), dayAll=d=>{const h=goalsHit(d);return hitAll(h)};
 // recetas: gustos que se aprenden con 👍 y 👎
 function tagW(){const w={...PRIOR};for(const t of (S.likeTags||[]))w[t]=(w[t]||0)+1.5;for(const [id,v] of Object.entries(S.likes)){const r=RECETAS.find(x=>x.id===id);if(r)r.tags.forEach(t=>{w[t]=(w[t]||0)+v})}return w}
 function hash(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%1000;return h/1000}
@@ -2346,7 +2349,7 @@ ${sec("Tus números")}
 <div class="macros">${mac("Proteína",t.p,g.p,"var(--gr)")}${mac("Hidratos",t.c,g.c,"var(--pk2)")}${mac("Grasas",t.f,g.f,"var(--li2)")}${mac("Fibra",t.fi,g.fi,"var(--mo)")}</div></div>
 ${ws.lg.length>=3?`<div class="sub" style="margin:8px 6px 0">Media de los últimos 7 días: ${r0(ws.av(a=>a.t.k)).toLocaleString("es-ES")} kcal · ${r0(ws.av(a=>a.t.p))} g de proteína</div>`:""}
 <div class="row2"><div class="card mini"><span class="sub">💧 Agua${h.w?" ✓":""}</span><button class="clr" data-a="clrw" aria-label="Borrar el agua de hoy">↺</button><div class="big">${+(x.water/1000).toFixed(2)}<small> / ${g.water/1000} L</small></div><div class="drops">${Array.from({length:Math.round(g.water/250)},(_,i)=>`<svg viewBox="0 0 24 24" class="${x.water>=(i+1)*250?"on":""}"><path d="M12 3C12 3 5 11 5 15.5a7 7 0 0 0 14 0C19 11 12 3 12 3z"/></svg>`).join("")}</div><div class="pm"><button data-a="water" data-v="-250" aria-label="Menos agua">−</button><button data-a="water" data-v="250" aria-label="Más agua">+</button></div></div>
-<div class="card mini"><span class="sub">👟 Pasos${h.s?" ✓":""}</span><button class="clr" data-a="clrs" aria-label="Borrar los pasos de hoy">↺</button><div class="big bigi"><input id="steps" type="number" inputmode="numeric" value="${st}" style="width:${Math.max(3,String(st).length+1)}ch" aria-label="Pasos de hoy"><small>/ ${g.steps.toLocaleString("es-ES")}</small></div><input id="stsl" class="sl" type="range" min="0" max="${smax}" step="250" value="${Math.min(st,smax)}" style="--p:${sp}%;--f:${h.s?"var(--gr-d)":"var(--gr)"}" aria-label="Ajustar pasos"><div class="pm"><button data-a="st" data-v="-500" aria-label="Menos pasos">−</button><button data-a="st" data-v="500" aria-label="Más pasos">+</button></div></div></div>
+<div class="card mini"><span class="sub">👟 Pasos${h.s?" ✓":""}</span><button class="clr" data-a="clrs" aria-label="Borrar los pasos de hoy">↺</button><div class="big bigi"><input id="steps" type="number" inputmode="numeric" value="${st}" style="width:${Math.max(3,String(st).length+1)}ch" aria-label="Pasos de hoy"><small>/ ${g.steps.toLocaleString("es-ES")}</small></div><input id="stsl" class="sl" type="range" min="0" max="${smax}" step="250" value="${Math.min(st,smax)}" style="--p:${sp}%;--f:${h.s?"var(--gr-d)":"var(--gr)"}" aria-label="Ajustar pasos"><div class="pm"><button data-a="st" data-v="-500" aria-label="Menos pasos">−</button><button data-a="st" data-v="500" aria-label="Más pasos">+</button></div><div class="stin"><input id="stx" type="number" inputmode="numeric" min="0" placeholder="Escribe los pasos" aria-label="Escribir pasos concretos"><button data-a="stset">Poner</button></div></div></div>
 ${extra?`<div class="sub" style="margin:8px 6px 0">${extra}</div>`:""}
 ${todayMenu()}
 ${sec("Lo que has comido")}
@@ -5544,7 +5547,7 @@ document.addEventListener("click",e=>{
   const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,v=b.dataset.v;
   const key=v!==undefined?`[data-a="${a}"][data-v="${v}"]`:null;
   const H={
-    tab(){const o=TABS.findIndex(t=>t[0]===tab),n=TABS.findIndex(t=>t[0]===v);fxDx=n>o?28:-28;tab=v;if(v==="set"&&S.seen!==VERSION){S.seen=VERSION;save()}fx="t";view()},
+    tab(){if(v===tab){window.scrollTo({top:0,behavior:"smooth"});return}const o=TABS.findIndex(t=>t[0]===tab),n=TABS.findIndex(t=>t[0]===v);fxDx=n>o?28:-28;tab=v;if(v==="set"&&S.seen!==VERSION){S.seen=VERSION;save()}fx="t";view()},
     news(){tab="set";S.seen=VERSION;openAcc.nov=true;save();window.scrollTo(0,0);fx="f";view()},
     day(){cur=shift(cur,+v);fx=+v>0?"r":"l";view()},
     cal(){sheet={mode:"cal",y:+cur.slice(0,4),m:+cur.slice(5,7)-1,view:"days"};drawSheet()},
@@ -5558,6 +5561,7 @@ document.addEventListener("click",e=>{
     pseg(){const o=["menu","mias"];fxDx=o.indexOf(v)>o.indexOf(pseg)?1:-1;pseg=v;fx="t";view()},
     rf(){rf=v;view()},
     water(){const x=W(cur);x.water=Math.max(0,x.water+(+v));save();view();bump(".row2 .mini:nth-child(1) .big")},
+    stset(){const i=$("#stx"),n=parseInt(i&&i.value);if(!(n>=0)){toast("Escribe un número de pasos");return}const x=W(cur);x.steps=Math.min(n,200000);save();view();bump(".row2 .mini:nth-child(2) .big")},
     st(){const x=W(cur);x.steps=Math.max(0,(x.steps||0)+(+v));save();view();bump(".row2 .mini:nth-child(2) .big")},
     mood(){const x=W(cur);x.mood=x.mood===+v?0:+v;save();view()},
     add(){openSheet(v)},
@@ -5810,6 +5814,8 @@ goQuick();
 startSplash();
 if(pend)toast(pend);
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="stx"){e.preventDefault();const b=document.querySelector('[data-a="stset"]');if(b)b.click()}});
 </script>
 </body>
 </html>
